@@ -1,0 +1,15 @@
+node_modules/
+.env*
+*.log
+*.pre-*
+*.bak
+*.zip
+*.tmp
+dist/
+out/
+coverage/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
