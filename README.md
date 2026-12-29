@@ -1,6 +1,6 @@
 # AURA Desktop Pet
 
-![AURA, a pink pixel robot with blue eyes and a speech bubble, on a synthetic pastel background](docs/aura.png)
+![A pink pixel robot roaming across a pastel desktop](docs/aura.gif)
 
 AURA is a transparent Windows desktop companion. Let it wander above the taskbar, tuck it behind your apps, or right-click it to start a focus timer, read a screenshot or dictate a command.
 
@@ -28,4 +28,4 @@ On Windows 11 with Node.js 22 and npm, extract the ZIP and double-click **Start-
 
 Windows desktop testing covered gestures, work-area bounds, wallpaper recovery, local screenshot OCR and synthetic speech input. Live microphone transcription remains unverified. The optional [NOCA connector](NOCA-SETUP.md) has mock tests only. AURA ships without a model, agent sandbox or connected target. General computer automation is unverified.
 
-The banner uses the app’s own rendered window on a synthetic background. See [OCR credits](ocr/NOTICE.txt) for bundled third-party software.
+The animation uses the app’s pixel sprite on a synthetic background. See [OCR credits](ocr/NOTICE.txt) for bundled third-party software.
