@@ -18,6 +18,6 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('main.cjs','utf8'),ctx);re
  assert.equal((await handlers['aura:ocr'](good,'file:///secret')).ok,false);assert.equal((await handlers['aura:ocr'](good,'data:image/png;base64,YQ==')).ok,true);assert.equal(spawns.at(-1).child.input,'YQ==');
  exitVoice=false;const p=handlers['aura:voice-once'](good);assert.equal((await handlers['aura:voice-once'](good)).ok,false);send('aura:voice-stop');assert.equal((await p).ok,false);assert.equal(spawns.at(-1).child.killed,true);
  const q=handlers['aura:voice-once'](good);send('aura:panel',false);assert.equal((await q).ok,false);
- assert.equal((await handlers['aura:open-app'](good,'powershell')).ok,false);assert.equal((await handlers['aura:open-app'](good,'Calculator')).ok,true);
+ assert.equal((await ctx.launch('powershell')).ok,false);assert.equal((await ctx.launch('Calculator')).ok,true);
  console.log('PASS: IPC origin gating, primary-display selection, missing display, local process arguments, OCR input validation, duplicate listen rejection, stop/close cancellation, and allowlisted launches.');
 })().catch(e=>{console.error(e);process.exitCode=1});

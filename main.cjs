@@ -4,6 +4,7 @@ const path=require('node:path');
 const fs=require('node:fs');
 const {spawn}=require('node:child_process');
 const nocaBridge=require('./noca-bridge.cjs').createBridge();
+if(app.getPath)app.setPath('userData',path.join(app.getPath('appData'),'AURA-Local-Pilot'));
 let win, tray, walk, dir=1, expanded=false;
 let voiceProcess=null, ocrProcess=null, capturing=false;
 function stopWalk(){if(walk)clearInterval(walk);walk=null;}
@@ -25,7 +26,7 @@ function wallpaper(on){
  const hotkeys=require('electron').globalShortcut,key='Control+Alt+Shift+F9';
  if(hotkeys?.isRegistered(key))hotkeys.unregister(key);
  if(on&&hotkeys?.register(key,reveal))tray.setToolTip('Restore AURA: Ctrl+Alt+Shift+F9 or double-click this icon');
- else tray.setToolTip('Alt+tap Wallpaper | 1 Move | 2 Roam | 3 Sleep | Right-click pet for workbench');
+ else tray.setToolTip('Pilot | Alt+tap Wallpaper | 1 Move | 2 Roam | 3 Sleep | Right-click pet for workbench');
  if(desktopMenu)desktopMenu.getMenuItemById('wallpaper').checked=on;
  if(!win||win.isDestroyed())return;
  win.setAlwaysOnTop(!on);
@@ -50,14 +51,14 @@ function reveal(){ if(watcher)wallpaper(false);
  if(win.isMinimized())win.restore();
  recover();win.show();win.focus();
 }
-function create(){expanded=false;const a=screen.getPrimaryDisplay().workArea;win=new BrowserWindow({...clamp({width:218,height:226,x:a.x+a.width-245,y:a.y+a.height-236},a),frame:false,transparent:true,alwaysOnTop:true,resizable:false,skipTaskbar:true,hasShadow:false,backgroundColor:'#00000000',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});win.webContents.session.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));win.webContents.session.setPermissionCheckHandler(()=>false);win.loadFile('index.html');win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());win.on('closed',()=>{stopWalk();stopInputs();win=null;});
+function create(){expanded=false;const a=screen.getPrimaryDisplay().workArea;win=new BrowserWindow({...clamp({width:218,height:226,x:a.x+a.width-490,y:a.y+a.height-236},a),frame:false,transparent:true,alwaysOnTop:true,resizable:false,skipTaskbar:true,hasShadow:false,backgroundColor:'#00000000',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});win.webContents.session.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));win.webContents.session.setPermissionCheckHandler(()=>false);win.loadFile('index.html');win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());win.on('closed',()=>{stopWalk();stopInputs();win=null;});
  win.on('will-move',(event,b)=>{
    stopWalk();win.webContents.send('aura:roam-stopped');
    event.preventDefault();place(b,screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea);
  });
  for(const event of ['move','moved','restore','show','resize'])win.on(event,recover);}
 function safe(e){return win&&!win.isDestroyed()&&e.sender===win.webContents&&e.senderFrame===win.webContents.mainFrame;}
-function stopInputs(){if(voiceProcess)voiceProcess.kill();if(ocrProcess)ocrProcess.kill();}
+function stopInputs(){revision++;if(pad&&!pad.isDestroyed())pad.destroy();companion('stop');if(voiceProcess)voiceProcess.kill();if(ocrProcess)ocrProcess.kill();}
 let origin;
 ipcMain.on('aura:drag',(e,x,y)=>{
  if(!safe(e))return;
@@ -79,7 +80,7 @@ ipcMain.on('aura:roam',(e,on)=>{
   place({...next,width:218,height:226},a);
  },130);
 });
-ipcMain.handle('aura:open-app',async(e,requested)=>{if(!safe(e)||typeof requested!=='string')return {ok:false,error:'Invalid request'};if(process.platform!=='win32')return {ok:false,error:'Windows only'};const appName=new Map([['Calculator','calc.exe'],['Notepad','notepad.exe']]).get(requested);if(!appName)return {ok:false,error:'Not an allowed app'};const root=process.env.SystemRoot||'C:\\Windows';return await new Promise(resolve=>{try{const child=spawn(path.join(root,'System32',appName),[],{shell:false,detached:true,stdio:'ignore'});child.once('error',err=>resolve({ok:false,error:err.message}));child.once('spawn',()=>{child.unref();resolve({ok:true});});}catch(e){resolve({ok:false,error:e.message});}});});
+async function launch(requested){if(typeof requested!=='string')return {ok:false,error:'Invalid request'};if(process.platform!=='win32')return {ok:false,error:'Windows only'};const appName=new Map([['Calculator','calc.exe'],['Notepad','notepad.exe']]).get(requested);if(!appName)return {ok:false,error:'Not an allowed app'};const root=process.env.SystemRoot||'C:\\Windows';return await new Promise(resolve=>{try{const child=spawn(path.join(root,'System32',appName),[],{shell:false,detached:true,stdio:'ignore'});child.once('error',err=>resolve({ok:false,error:err.message}));child.once('spawn',()=>{child.unref();resolve({ok:true});});}catch(e){resolve({ok:false,error:e.message});}});}
 
 // AURA only uses bundled fixed scripts. No user text is interpreted as shell code.
 const powershell=()=>path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
@@ -143,6 +144,31 @@ ipcMain.handle('aura:noca-start',nocaHandler((config,task,confirmed)=>nocaBridge
 ipcMain.handle('aura:noca-status',nocaHandler(()=>nocaBridge.status()));
 ipcMain.handle('aura:noca-stop',nocaHandler(()=>nocaBridge.stop()));
 
-app.whenReady().then(()=>{for(const event of ['display-added','display-removed','display-metrics-changed'])screen.on?.(event,()=>{stopWalk();recover();win?.webContents.send('aura:roam-stopped')});create();const icon=nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==');const trayIcon=nativeImage.createFromPath(path.join(__dirname,'tray.png'));tray=new Tray(trayIcon.isEmpty()?icon:trayIcon);tray.setToolTip('Alt+tap Wallpaper | 1 Move (drag) | 2 Roam | 3 Sleep or wake | Right-click pet for workbench');tray.setContextMenu(desktopMenu=Menu.buildFromTemplate([{id:'wallpaper',label:'Wallpaper only (Alt + tap)',type:'checkbox',click:item=>wallpaper(item.checked)},{label:'Restore AURA on top',click:reveal},{label:'Stop roaming',click:()=>{stopWalk();if(win)win.webContents.send('aura:roam-stopped');}},{label:'Quit AURA',click:()=>app.quit()}]));tray.on('double-click',reveal);});
+app.whenReady().then(()=>{for(const event of ['display-added','display-removed','display-metrics-changed'])screen.on?.(event,()=>{stopWalk();recover();win?.webContents.send('aura:roam-stopped')});create();const icon=nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==');const trayIcon=nativeImage.createFromPath(path.join(__dirname,'tray.png'));tray=new Tray(trayIcon.isEmpty()?icon:trayIcon);tray.setToolTip('Alt+tap Wallpaper | 1 Move (drag) | 2 Roam | 3 Sleep or wake | Right-click pet for workbench');tray.setContextMenu(desktopMenu=Menu.buildFromTemplate([{id:'wallpaper',label:'Wallpaper only (Alt + tap)',type:'checkbox',click:item=>wallpaper(item.checked)},{label:'Restore AURA on top',click:reveal},{label:'Stop local task',click:()=>{stopInputs();win?.webContents.send('aura:halt')}},{label:'Stop roaming',click:()=>{stopWalk();if(win)win.webContents.send('aura:roam-stopped');}},{label:'Quit AURA',click:()=>app.quit()}]));tray.on('double-click',reveal);});
 app.on('window-all-closed',()=>app.quit());let quitting=false;app.on('before-quit',async e=>{stopWalk();stopInputs();if(quitting)return;if(nocaBridge.hasActive()||nocaBridge.isBusy()){e.preventDefault();if(nocaBridge.isBusy()){dialog.showErrorBox('NOCA is busy','Wait for the current NOCA operation, then use Stop task before quitting.');return;}try{const r=await nocaBridge.stop();if(!r.ok){dialog.showErrorBox('NOCA stop not confirmed',r.message);return;}quitting=true;app.quit();}catch(err){dialog.showErrorBox('NOCA stop not confirmed',err.message);}}});
 
+let pad,revision=0;
+const companion=require('./companion.cjs').controller(async(kind,text)=>{
+ if(kind==='open'){
+  const result=await launch(text);
+  return {message:result.ok?text+' launch requested.':'Windows launch failed.'};
+ }
+ if(kind!=='type')throw Error();
+ const serial=revision;
+ const target=new BrowserWindow({width:440,height:280,show:false,autoHideMenuBar:true,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});
+ pad=target;
+ const limit=setTimeout(()=>{if(!target.isDestroyed())target.destroy()},4000);
+ try{
+  await target.loadFile(path.join(__dirname,'pad.html'));
+  if(serial!==revision||!expanded||target.isDestroyed())throw Error();
+  target.show();target.focus();
+  await target.webContents.insertText(text);
+  return {message:'Typed into a new temporary AURA pad. Close it to discard.'};
+ }catch(e){if(!target.isDestroyed())target.destroy();throw e}
+ finally{clearTimeout(limit);pad=null}
+},()=>win?.webContents.send('aura:ready'));
+ipcMain.handle('aura:assistant',(e,op,text,context,notes)=>{
+ if(!safe(e)||(!expanded&&op!=='stop'))return {message:'Open the workbench first.'};
+ if(op==='stop'){revision++;if(pad&&!pad.isDestroyed())pad.destroy()}
+ return companion(op,text,context,notes);
+});

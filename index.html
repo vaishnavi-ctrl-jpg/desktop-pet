@@ -21,7 +21,25 @@
 <div class="desktop-icons" aria-hidden="true"><div class="desk-icon"><span>📁</span>Projects</div><div class="desk-icon"><span>📝</span>Notes</div><div class="desk-icon"><span>🌐</span>Browser</div></div>
 <div class="welcome"><div class="tag">MEET YOUR DESKTOP COMPANION</div><h1>A little helper<br>in your corner.</h1><p>Say hi to AURA. Click the little robot to open its workbench, drag it around, or give it a task. Read your screen, get help with the visible text, and speak a task.</p><div class="key">Click AURA · Try screen capture or voice input</div></div>
 <div class="taskbar" aria-hidden="true"><span class="dock">⊞</span><span class="dock">🔎</span><span class="dock">📁</span><span class="dock">🌐</span><span class="dock">📝</span><span class="dock">🤖</span><span class="clock" id="clock"></span></div>
-<section class="panel" id="panel" aria-label="AURA workbench"><header class="panel-header"><div class="mini">✧</div><div><strong>AURA Workbench</strong><small>Eyes, ears & action · v0.3</small></div><button class="close" id="close" aria-label="Close workbench">×</button></header><div class="panel-body"><div class="statusline"><span class="led"></span><span id="mode">Browser preview · on-demand inputs</span></div><div id="message" class="message" role="status">Hi there! What are we working on today?</div><div class="sensorbar"><button id="screen-btn" aria-label="Open screen capture"><span class="signal">◉</span> Screen</button><button id="mic-btn" aria-label="Start voice input"><span class="signal">🎙</span><span id="mic-label">Push to talk</span></button></div>
+<section class="panel" id="panel" aria-label="AURA workbench"><header class="panel-header"><div class="mini">✧</div><div><strong>AURA Workbench</strong><small>Local Pilot · v0.4 preview</small></div><button class="close" id="close" aria-label="Close workbench">×</button></header><div class="panel-body"><div class="statusline"><span class="led"></span><span id="mode">Browser preview · on-demand inputs</span></div><div id="message" class="message" role="status">Hi there! What are we working on today?</div><div id="localDesk" hidden>
+<style>
+#localDesk{padding:12px;margin:10px 0;background:#f6f0fc;border:1px solid #decbea;border-radius:14px;font-size:12px;line-height:1.5;color:#493459}
+#localDesk button{background:white;border:1px solid #cebadf;color:#513d70;padding:6px 9px;border-radius:9px;margin:3px 1px;font-weight:600}
+#localDesk #allowPilot{background:#543477;color:white}#localDesk #stopPilot{color:#932445}
+#pilotResult{white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto;user-select:text;margin:6px 0}
+#localDesk summary{cursor:pointer;font-weight:600}#localDesk input{width:auto}
+</style>
+<b>Local Pilot</b> · OpenUltron + OpenJarvis
+<p>Type below or dictate a draft. Try <b>launch Calculator</b>, <b>remember buy tea</b>, <b>show notes</b> or <b>type &quot;Hello&quot; in test pad</b>.</p>
+<button id="pilotVoice">Dictate once</button><button id="planPilot">Review draft</button><button id="stopPilot">Stop · Esc</button>
+<div id="pilotResult" role="status">Ready. Actions need approval.</div>
+<div id="pilotDecision" hidden><button id="allowPilot">Allow once</button><button id="denyPilot">Cancel</button></div>
+<details><summary>Ask a local model</summary>
+Requires local Ollama with qwen2.5:0.5b. Uses your draft and checked context on 127.0.0.1. Only use a trusted local Ollama service. Answers cannot execute actions.
+<label><input id="pilotContext" type="checkbox"> Include first 1,500 characters of reviewed screen text</label>
+<br><label><input id="pilotNotes" type="checkbox"> Include last 750 characters of saved notes</label><br><button id="askPilot">Ask locally</button></details>
+</div>
+<div class="sensorbar"><button id="screen-btn" aria-label="Open screen capture"><span class="signal">◉</span> Screen</button><button id="mic-btn" aria-label="Start voice input"><span class="signal">🎙</span><span id="mic-label">Push to talk</span></button></div>
 <div id="screen-card" class="sensor-card" hidden><strong>Screen snapshot</strong><p id="screen-status">Capture one view only. No background recording and no server upload.</p><div class="sensor-actions"><button id="take-screen" class="primary">Capture once</button><button id="read-screen" hidden>Read & help</button><button id="sample-screen">Try sample</button><button id="clear-screen">Clear</button></div><img id="screen-img" class="capture-img" alt="Your one-time captured screen" hidden><pre id="ocr-text" class="ocr-text" hidden></pre><div id="screen-help" class="help-result" hidden></div><div id="screen-tools" class="sensor-actions" hidden><button id="copy-screen-text">Copy text</button><button id="save-screen-text">Save text</button><button id="copy-screen-help">Copy suggested steps</button></div></div>
 <div id="voice-card" class="sensor-card" hidden><strong id="voice-title">Voice input</strong><p id="voice-status">Say one command. Review the text before sending.</p><div class="sensor-actions"><button id="local-voice" class="primary">Local / offline</button><button id="remote-voice">Browser speech</button><button id="stop-mic">Stop</button><p class="inputs-hint" id="voice-hint">Browser speech may send audio to the browser provider. Local voice stays on your device.</p></div></div>
 <button id="agent-btn" class="agent-connect">✦ Computer tasks · NOCA</button><div id="agent-card" class="sensor-card" hidden><strong>NOCA connection</strong><p id="agent-status">Browser preview cannot control your desktop. The Windows app can connect to a separately configured NOCA native sandbox.</p><div id="agent-fields" hidden><label class="agent-label" for="agent-distro">WSL distro</label><input id="agent-distro" class="agent-field" value="Ubuntu"><label class="agent-label" for="agent-sandbox">Native test sandbox</label><input id="agent-sandbox" class="agent-field" placeholder="aura-test"><label class="agent-label" for="agent-target">Expected linked test target</label><input id="agent-target" class="agent-field" placeholder="desktop-test"><div class="sensor-actions"><button id="agent-check" class="primary">Check connection</button></div><label class="agent-label" for="agent-task">Task (NOCA observes its linked target)</label><textarea id="agent-task" class="agent-field" rows="2" placeholder="Identify the active application; do not change anything."></textarea><p id="agent-privacy">NOCA may send observations to its configured model provider. Only use a dedicated test desktop. Tool approvals remain in NOCA's TUI.</p><div class="sensor-actions"><button id="agent-run" disabled>Review & start</button><button id="agent-refresh" disabled>Refresh status</button><button id="agent-stop" disabled>Stop task</button></div><pre id="agent-output" class="agent-output" hidden></pre></div></div>
@@ -64,13 +82,69 @@ function bubble(s,m='idle'){mood=m;$('bubble').textContent=s;}
 function talk(s){if(!voiceEnabled||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;const voices=window.speechSynthesis.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().startsWith('en'));if(!voices.length)return;const u=new SpeechSynthesisUtterance(s);u.voice=voices[0];u.rate=1.05;u.pitch=1.2;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}
 function tell(s,m='idle'){ $('message').textContent=s;talk(s);bubble(s.length>55?({working:'Working on it…',thinking:'Thinking…',happy:'Done! ♡',sleep:'Zzz…'}[m]||'I’m here ♡'):s,m);}
 function log(s){const li=document.createElement('li');li.textContent=s;$('log').prepend(li);while($('log').children.length>5)$('log').lastChild.remove();logCount++;}
-function togglePanel(open){panel.classList.toggle('open',open);if(!open){$('command').value='';clearCapture();stopListening(true);$('screen-card').hidden=true;$('voice-card').hidden=true;}if(native)window.auraDesktop.panel(open);if(open){setRoam(false);$('command').focus();}}
+function togglePanel(open){panel.classList.toggle('open',open);if(!open){if(native&&window.auraDesktop.assistant)resetPilot('Ready.');$('command').value='';clearCapture();stopListening(true);$('screen-card').hidden=true;$('voice-card').hidden=true;}if(native)window.auraDesktop.panel(open);if(open){setRoam(false);$('command').focus();}}
 function setRoam(on){roaming=on;$('roam').textContent=on?'Stay':'Roam';if(native)window.auraDesktop.roam(on);if(motion)clearInterval(motion);if(on&&!native){motion=setInterval(()=>{let a=p.getBoundingClientRect(),min=0,max=Math.max(0,innerWidth-a.width),next=a.left+direction*5;if(next<=min||next>=max){direction*=-1;next=Math.max(min,Math.min(max,next));}p.style.left=next+'px';},130);}if(on){if(mood==='sleep')mood='idle';bubble('Exploring…','idle');}else if(mood==='idle')bubble('Hey there! ♡');}
 function requestApp(kind){confirmKind=kind;const box=$('approval');box.replaceChildren();const div=document.createElement('div');div.className='approval';div.append(document.createTextNode(native?'Allow AURA to open '+kind+'?':'Preview approval: simulate opening '+kind+'?'));const row=document.createElement('div');row.className='row';for(const [label,yes] of [['Allow once',true],['Cancel',false]]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>resolveApproval(yes);row.append(b);}div.append(row);box.append(div);tell('Waiting for your approval.','thinking');log('Requested '+kind+' approval');}
 async function resolveApproval(approved){const kind=confirmKind;if(!kind)return;confirmKind=null;$('approval').replaceChildren();if(!approved){tell('Cancelled. Nothing was opened.');log('Cancelled '+kind);return;}if(!native){tell('Preview complete: would open '+kind+'. No real app was launched.','happy');log('Simulated '+kind);return;}tell('Opening '+kind+'…','working');try{const result=await window.auraDesktop.openApp(kind);if(!result.ok)throw Error(result.error||'Launch failed');tell(kind+' launch requested successfully.','happy');log('Launched '+kind);}catch(e){tell('Could not open '+kind+'. '+e.message,'thinking');log('Launch failed');}}
 function startTimer(minutes){taskEnd=Date.now()+minutes*60000;clearInterval(timer);function update(){const left=Math.max(0,Math.ceil((taskEnd-Date.now())/1000));if(left===0){clearInterval(timer);taskEnd=0;tell('Focus session complete! Time for a break.','happy');log('Focus complete');return;}const str=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');bubble('Focus • '+str,'working');}update();$('message').textContent='Focus session started for '+minutes+' minute'+(minutes===1?'':'s')+'. Type “stop focus” to end it.';log('Started '+minutes+' min focus');timer=setInterval(update,1000);}
 function nap(){setRoam(false);if(mood==='sleep'){tell('I’m awake! ♡','happy');$('nap').textContent='Nap';}else{tell('Zzz… click me for a little company.','sleep');$('nap').textContent='Wake';}log(mood==='sleep'?'Napping':'Woke up');}
-function run(raw){let t=raw.trim().toLowerCase().replace(/[.!?]+$/,'').replace(/^(?:hey )?aura[ ,]+/,'').replace(/^please +/,'').replace(/ +please$/,'').replace(/^open the /,'open ').replace(/^start (?:a )?(?:focus|timer)/,'focus');if(!t)return; if(confirmKind){confirmKind=null;$('approval').replaceChildren();}if(t==='stop focus'||t==='cancel timer'){clearInterval(timer);taskEnd=0;tell('Focus timer stopped.');log('Stopped focus');return;}const f=t.match(/^(?:focus|timer)(?:\s+(\d{1,3})(?:\s*(?:min|minutes?))?)?$/);if(f){const m=Number(f[1]||25);if(m<1||m>180){tell('Choose 1 to 180 minutes.');return;}startTimer(m);return;}if(t==='open calculator'||t==='calculator'){requestApp('Calculator');return;}if(t==='open notepad'||t==='notepad'){requestApp('Notepad');return;}if(t==='screen'||t.includes('screen')){showScreen();return;}if(t==='voice'||t==='mic'||t==='listen'){showVoice();$('voice-status').textContent='Choose Local/offline or Browser speech to listen once.';return;}if(t==='sleep'||t==='nap'||t==='wake'){nap();return;}if(t==='roam'||t==='walk'||t==='stay'){setRoam(t==='stay'?false:!roaming);tell(roaming?'Let’s explore!':'Staying here.','happy');if(roaming)togglePanel(false),setRoam(true);log(roaming?'Roaming enabled':'Roaming stopped');return;}if(/^(hi|hello|hey|pet|good job)[!. ]*$/.test(t)){tell('Hi! You make my little circuits happy ♡','happy');log('Said hello');return;}showAgent(raw);tell('For that computer task, use the NOCA workbench. I will not pretend it ran.','thinking');log('Opened NOCA workbench — no action taken');}
+let generation=0,proposal=null,expiry,waiting=false;
+function resetPilot(note='Cancelled.'){
+ generation++;waiting=false;clearTimeout(expiry);proposal=null;
+ $('pilotDecision').hidden=true;$('pilotResult').textContent=note;
+ $('pilotContext').checked=false;$('pilotNotes').checked=false;
+ window.auraDesktop.assistant('stop');
+}
+async function pilot(op,text=$('command').value){
+ if(waiting)return;
+ if(op==='approve'&&!proposal)return;
+ if(micActive)return;
+ const notes=op==='ask'&&$('pilotNotes').checked;
+ const id=++generation,context=op==='ask'&&$('pilotContext').checked?extractedText.slice(0,1500):'';
+ if(op==='approve')text=proposal;
+ proposal=null;clearTimeout(expiry);waiting=true;
+ $('pilotContext').checked=false;$('pilotNotes').checked=false;$('pilotDecision').hidden=true;
+ const result=$('pilotResult');
+ result.textContent=op==='voice'?'Preparing offline microphone…':'Working locally…';
+ result.scrollIntoView({block:'nearest'});
+ try{
+  const r=await window.auraDesktop.assistant(op,text,context,notes);
+  if(id!==generation)return;
+  if(r.preview){
+   proposal=r.id;result.textContent=r.preview+'\nExpires in 30 seconds.';
+   $('pilotDecision').hidden=false;$('pilotDecision').scrollIntoView({block:'nearest'});
+   expiry=setTimeout(()=>resetPilot('Approval expired.'),30000);
+  }else if(r.draft){
+   $('command').value=r.draft;$('command').focus();result.textContent='Review your transcript before sending.';
+  }else result.textContent=r.message||'No action taken.';
+ }catch{if(id===generation)result.textContent='Local helper failed. Check before retrying.'}
+ finally{if(id===generation)waiting=false}
+}
+if(native&&window.auraDesktop.assistant){
+ $('localDesk').hidden=false;
+ $('planPilot').onclick=()=>pilot('plan');
+ $('allowPilot').onclick=()=>pilot('approve');
+ $('denyPilot').onclick=()=>resetPilot();
+ $('pilotVoice').onclick=()=>{if(!micActive)pilot('voice','')};
+ $('askPilot').onclick=()=>pilot('ask');
+ $('command').addEventListener('input',()=>{if(proposal)resetPilot('Draft changed. Review again.')});
+ const halt=()=>{resetPilot('Stopped. Already launched apps remain open.');stopListening(true);clearCapture()};
+ $('stopPilot').onclick=halt;
+ window.auraDesktop.onHalt(halt);
+ window.auraDesktop.onReady(()=>{if(waiting)$('pilotResult').textContent='Speak now. Pause to finish.'});
+ window.addEventListener('keydown',e=>{if(e.key==='Escape')halt()});
+}
+
+function run(raw){
+ if(native&&window.auraDesktop.assistant){
+  const v=raw.trim();
+  if(waiting)return;
+  if(proposal)resetPilot();
+  if(!/^(?:hello|hi|hey|sleep|nap|wake|roam|walk|stop focus|cancel timer|(?:start )?(?:focus|timer)(?: +[0-9]{1,3}(?: *min(?:utes?)?)?)?|screen|voice|mic|listen|stay|stop roaming)[.!?]*$/i.test(v)){
+   pilot('plan',v);return;
+  }
+ }
+let t=raw.trim().toLowerCase().replace(/[.!?]+$/,'').replace(/^(?:hey )?aura[ ,]+/,'').replace(/^please +/,'').replace(/ +please$/,'').replace(/^open the /,'open ').replace(/^start (?:a )?(?:focus|timer)/,'focus');if(!t)return; if(confirmKind){confirmKind=null;$('approval').replaceChildren();}if(t==='stop focus'||t==='cancel timer'){clearInterval(timer);taskEnd=0;tell('Focus timer stopped.');log('Stopped focus');return;}const f=t.match(/^(?:focus|timer)(?:\s+(\d{1,3})(?:\s*(?:min|minutes?))?)?$/);if(f){const m=Number(f[1]||25);if(m<1||m>180){tell('Choose 1 to 180 minutes.');return;}startTimer(m);return;}if(t==='open calculator'||t==='calculator'){requestApp('Calculator');return;}if(t==='open notepad'||t==='notepad'){requestApp('Notepad');return;}if(t==='screen'||t.includes('screen')){showScreen();return;}if(t==='voice'||t==='mic'||t==='listen'){showVoice();$('voice-status').textContent='Choose Local/offline or Browser speech to listen once.';return;}if(t==='sleep'||t==='nap'||t==='wake'){nap();return;}if(t==='roam'||t==='walk'||t==='stay'){setRoam(t==='stay'?false:!roaming);tell(roaming?'Let’s explore!':'Staying here.','happy');if(roaming)togglePanel(false),setRoam(true);log(roaming?'Roaming enabled':'Roaming stopped');return;}if(/^(hi|hello|hey|pet|good job)[!. ]*$/.test(t)){tell('Hi! You make my little circuits happy ♡','happy');log('Said hello');return;}showAgent(raw);tell('For that computer task, use the NOCA workbench. I will not pretend it ran.','thinking');log('Opened NOCA workbench — no action taken');}
 
 function showScreen(){
  $('screen-card').hidden=false;
@@ -78,7 +152,7 @@ function showScreen(){
  bubble('Ready to see…','thinking');
 }
 function stopCaptureStream(){if(captureStream){captureStream.getTracks().forEach(t=>t.stop());captureStream=null;}}
-function clearCapture(){
+function clearCapture(){if(native&&window.auraDesktop.assistant)document.getElementById('pilotContext').checked=false;
  screenEpoch++;screenBusy=false;stopCaptureStream();if(native)window.auraDesktop.ocrStop?.();if(ocrWorker){ocrWorker.terminate().catch(()=>{});ocrWorker=null;}ocrInitializing=false;extractedText='';suggestedSteps='';captureIsSample=false;$('screen-tools').hidden=true;$('screen-help').hidden=true;$('screen-help').textContent='';
  capturedImage=null;$('take-screen').disabled=false;$('screen-img').hidden=true;$('screen-img').removeAttribute('src');
  $('read-screen').hidden=true;$('read-screen').disabled=false;$('ocr-text').hidden=true;$('ocr-text').textContent='';
@@ -196,7 +270,7 @@ if(native)window.auraDesktop.onVoiceReady?.(()=>{
  $('voice-status').textContent='Speak now. One offline command, then review the draft.';
  bubble('Speak now','working');
 });
-async function listenOnce(remote=false){
+async function listenOnce(remote=false){if(waiting)return;
  if(micActive){stopListening();return;}
  showVoice();const epoch=++micEpoch;
  setListening(true);$('local-voice').disabled=true;$('remote-voice').disabled=true;$('voice-status').textContent=native?'Listening with installed Windows speech recognition (one utterance, up to 15 seconds)…':'Preparing on-device recognition…';
@@ -246,7 +320,7 @@ async function listenOnce(remote=false){
  }
 }
 $('screen-btn').onclick=showScreen;$('take-screen').onclick=captureOnce;$('clear-screen').onclick=clearCapture;$('read-screen').onclick=extractScreenText;$('sample-screen').onclick=sampleScreen;$('copy-screen-text').onclick=()=>copyLocal(extractedText);$('copy-screen-help').onclick=()=>copyLocal(suggestedSteps);$('save-screen-text').onclick=saveScreen;
-$('mic-btn').onclick=()=>{if(micActive)stopListening();else{showVoice();if(native)listenOnce(false);else{$('voice-status').textContent='Choose Local/offline or Browser speech. Only one utterance is processed.';}}};$('local-voice').onclick=()=>listenOnce(false);$('stop-mic').onclick=()=>stopListening();
+$('mic-btn').onclick=()=>{if(waiting)return;if(micActive)stopListening();else{showVoice();if(native)listenOnce(false);else{$('voice-status').textContent='Choose Local/offline or Browser speech. Only one utterance is processed.';}}};$('local-voice').onclick=()=>listenOnce(false);$('stop-mic').onclick=()=>stopListening();
 $('remote-voice').onclick=()=>{if(window.confirm('Start one utterance using browser speech? Your browser provider may process this audio remotely.'))listenOnce(true);};
 window.addEventListener('beforeunload',()=>{stopCaptureStream();if(currentRecognition)try{currentRecognition.abort();}catch{}if(native){window.auraDesktop.voiceStop?.();window.auraDesktop.ocrStop?.();}});
 

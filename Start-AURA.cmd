@@ -1,5 +1,10 @@
 @echo off
 cd /d "%~dp0"
+if not exist ".venv\Scripts\python.exe" (
+ echo Run Setup-Local.cmd once before launching AURA Local Pilot.
+ pause
+ exit /b 1
+)
 where node.exe >nul 2>nul
 if errorlevel 1 (
  echo Install Node.js LTS from https://nodejs.org/ first, then run this again.

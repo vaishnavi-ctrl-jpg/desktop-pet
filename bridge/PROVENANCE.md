@@ -1,0 +1,16 @@
+# Integration and provenance
+
+## Versions and changes
+
+The Windows shell builds on AURA commit 3ca6d3681545e2e76436f48ce854a5cb0ff22a34. Both upstream projects specify Python 3.11 through 3.13 and carry Apache-2.0 licenses. OpenUltron is derived from OpenJarvis. We use just one engine path. See [OpenUltron attribution](OpenUltron-NOTICE), [Ultron license](OpenUltron-LICENSE) and [Jarvis license](OpenJarvis-LICENSE).
+
+- [OpenJarvis at 3cb46a92](https://github.com/open-jarvis/OpenJarvis/tree/3cb46a92d59648b119c824d5433bc121f0fff818). facts.py adapts src/openjarvis/memory/store.py, removing registry imports, global config discovery and plugin factories. AURA provides a fixed local path. inference.py takes the sampling map and request option builder from src/openjarvis/engine/ollama.py with a fixed fallback context. worker.chat adapts the non-streaming OllamaEngine.generate payload for a single loopback HTTP endpoint with bounded input, no redirects, no tools, and no provider discovery.
+- [OpenUltron at 3d7325bb](https://github.com/codeWithNitish01/OpenUltron/tree/3d7325bb72aceec0ed2c6133eee1f4520ec1fa9b). pilot.py extracts the grammar and parse function from src/ultron/server/pilot_mode.py. Only strictly matched open and type requests reach the parser. speech.py extracts RMS, record_until_silence and WAV construction from src/ultron/speech/voice_io.py. A readiness signal fires after opening the stream. Playback is omitted. decode.ps1 adapts AURA voice.ps1 for in-memory input.
+
+## Safety boundaries
+
+Reviewed installation manifests, README defaults and the selected code paths. Full Pilot can stream control data to a hosted provider via OmniRoute, monitor cursor movement and execute commands as they arrive. Its desktop_control.py can focus windows, click, send keys and type globally. The larger frameworks include cloud integrations, credentials, self-update commands and optional monitoring features. We do not install either full distribution or run their installers, services, credential setup, tool dispatchers, remote speech, watchers, scheduled jobs or updaters. This is a scoped integration review, not an audit of every upstream file.
+
+The sandboxed AURA renderer uses context-isolated preload IPC. Main checks the exact workbench sender and frame and requires an expanded window. A private child process pipe carries one JSON request. No app server or bearer token exists. Python runs in isolated mode with site startup disabled, using the venv base interpreter as a direct child for cancellation. Only venv wheels are added for sounddevice. A limited environment is forwarded. AURA holds the single outstanding action and random review ID in main memory. An approval consumes it before dispatch. New requests, expiry, stop and close invalidate it. The renderer belongs to the trusted local application. Confirmation is not protection against a compromised local installation.
+
+Memory runs on explicit requests only. The allowlist contains System32 Calculator and Notepad, plus Electron insertText addressed to a newly created sandboxed pad. No command text becomes shell code. Voice stays in pipes, and the model receives no audio or image. Local answers and OCR are never parsed as commands. The inherited NOCA connector remains separate and unprovisioned. See its own setup and privacy notes before any future use.
