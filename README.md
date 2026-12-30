@@ -2,13 +2,15 @@
 
 This review build keeps AURA as the desktop UI. The command path works without a model. OpenJarvis supplies local fact storage and local inference request options. OpenUltron supplies Pilot command parsing and one-shot audio capture. No second assistant, startup service, account, WSL, Docker or NOCA is needed.
 
-[How it works](bridge/PROVENANCE.md) · [Pet controls](docs/MANUAL.md)
+**Preview limits.** Pilot can launch Calculator or Notepad, type into a new AURA pad, and manage local notes. Changes require one-time approval. Live microphone transcription and local model inference remain unverified. No paid model is configured. Wallpaper mode was intermittent in repeated Win + D tests. Use the tray to restore AURA.
+
+[Setup](docs/INSTALL.md) · [Windows test results](docs/LOCAL-RESULTS.md) · [How it works](bridge/PROVENANCE.md) · [Pet controls](docs/MANUAL.md)
 
 ![Local Pilot in AURA](docs/local-workbench.png)
 
 ## Install and launch
 
-On Windows 11 x64 use Node.js 22 with npm, CPython 3.11–3.13 x64 on PATH, and Windows PowerShell 5.1. Tested with Python 3.13.3. In this review checkout, double-click **Start-AURA.cmd**. For a new checkout run these commands from the root first. The setup command creates a local Python environment and installs the locked Node dependencies. Electron downloads its runtime at first launch. Do not mix the main branch ZIP with this build.
+On Windows 11 x64 use Node.js 22 with npm, CPython 3.11–3.13 x64 on PATH, and Windows PowerShell 5.1. Tested with Python 3.13.3. From the extracted preview folder, run setup once and then start AURA. On later launches use **Start-AURA.cmd**. The setup command creates a local Python environment and installs the locked Node dependencies. Electron downloads its runtime at first launch. Do not mix the main branch ZIP with this build.
 
 ~~~powershell
 .\Setup-Local.cmd

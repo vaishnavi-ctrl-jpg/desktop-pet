@@ -2,6 +2,8 @@
 
 [Home](../README.md) · [Installation](INSTALL.md)
 
+For Pilot approvals, local notes, dictation and model controls, see the [preview recipes](../README.md#try-the-workbench) and [known limitations](LOCAL-RESULTS.md).
+
 ## Meet the pet
 
 A tap means a primary mouse click on the robot. Keep successive taps less than 340 ms apart. AURA waits briefly before acting so a third tap can complete the sequence.
