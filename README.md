@@ -1,5 +1,7 @@
 # AURA Local Pilot · Windows preview
 
+![AURA roams, naps, wakes up and thinks](docs/aura.gif)
+
 This review build keeps AURA as the desktop UI. The command path works without a model. OpenJarvis supplies local fact storage and local inference request options. OpenUltron supplies Pilot command parsing and one-shot audio capture. No second assistant, startup service, account, WSL, Docker or NOCA is needed.
 
 **Preview limits.** Pilot can launch Calculator or Notepad, type into a new AURA pad, and manage local notes. Changes require one-time approval. Live microphone transcription and local model inference remain unverified. No paid model is configured. Wallpaper mode was intermittent in repeated Win + D tests. Use the tray to restore AURA.
