@@ -6,6 +6,12 @@ AURA is a transparent Windows desktop companion. Let it wander above the taskbar
 
 [Setup guide](docs/INSTALL.md) · [User manual](docs/MANUAL.md) · [Download source ZIP](https://github.com/vaishnavi-ctrl-jpg/desktop-pet/archive/refs/heads/main.zip)
 
+## Local Pilot preview
+
+[Explore the Windows preview](https://github.com/vaishnavi-ctrl-jpg/desktop-pet/tree/preview/local-pilot) · [Setup](https://github.com/vaishnavi-ctrl-jpg/desktop-pet/blob/preview/local-pilot/docs/INSTALL.md) · [Test results](https://github.com/vaishnavi-ctrl-jpg/desktop-pet/blob/preview/local-pilot/docs/LOCAL-RESULTS.md)
+
+The separate preview combines OpenUltron and OpenJarvis with AURA. With your approval, it can open Calculator or Notepad, type in a temporary AURA pad, and save or clear local notes. Live microphone transcription and local model inference remain unverified. No paid model is configured. Wallpaper mode was intermittent during repeated Win + D tests.
+
 ## First run
 
 On Windows 11 with Node.js 22 and npm, extract the ZIP and double-click **Start-AURA.cmd**. The first run downloads dependencies. Look near the lower-right corner and right-click AURA to open the workbench. Try sending **focus 5**.
